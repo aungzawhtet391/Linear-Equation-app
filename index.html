@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Equation Solver</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bg-1: #081226;
+            --bg-2: #101c36;
+            --accent-1: #0ea5e9;
+            --accent-2: #6366f1;
+            --accent-3: #22d3ee;
+            --text-main: #f8fafc;
+            --text-soft: #cbd5e1;
+            --text-dim: #94a3b8;
+            --surface: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.12);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(900px 520px at 8% -10%, rgba(14, 165, 233, 0.35), transparent 60%),
+                radial-gradient(820px 520px at 110% 8%, rgba(99, 102, 241, 0.30), transparent 60%),
+                radial-gradient(760px 520px at 50% 125%, rgba(34, 211, 238, 0.18), transparent 60%),
+                linear-gradient(160deg, var(--bg-1), var(--bg-2));
+            background-attachment: fixed;
+        }
+
+        form {
+            width: 100%;
+        }
+
+        .container-fluid {
+            position: relative;
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 36px 32px 32px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+            border: 1px solid var(--border);
+            box-shadow:
+                0 30px 60px -20px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .container-fluid::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 25px;
+            padding: 1px;
+            background: linear-gradient(120deg, rgba(14, 165, 233, 0.65), rgba(99, 102, 241, 0.3), rgba(34, 211, 238, 0.55));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        .app-title {
+            margin: 0 0 6px;
+            text-align: center;
+            font-size: clamp(1.6rem, 4vw, 2.15rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #bae6fd, #c7d2fe 45%, #a5f3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .app-subtitle {
+            margin: 0 0 24px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            letter-spacing: 0.01em;
+        }
+
+        /* Equation preview */
+        .equation-preview {
+            margin: 0 0 22px;
+            padding: 18px 16px;
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.08));
+            border: 1px solid rgba(125, 211, 252, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .equation-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-family: "Cambria Math", Georgia, "Times New Roman", serif;
+            font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+            line-height: 2;
+            color: #e0f2fe;
+        }
+
+        .equation-line + .equation-line {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 197, 255, 0.18);
+        }
+
+        .var {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            border-radius: 10px;
+            font-style: italic;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 6px 14px -8px rgba(14, 165, 233, 0.9);
+        }
+
+        .a-var,
+        .b-var,
+        .c-var {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(34, 211, 238, 0.55));
+        }
+
+        .d-var,
+        .e-var,
+        .f-var {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(168, 85, 247, 0.55));
+        }
+
+        .eq-var {
+            margin-left: 4px;
+            font-style: italic;
+        }
+
+        .op {
+            margin: 0 4px;
+            color: var(--text-dim);
+        }
+
+        /* Equation input cards */
+        .equation-card {
+            margin-bottom: 16px;
+            padding: 16px 16px 18px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid var(--border);
+        }
+
+        .equation-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .equation-head::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-1));
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+        }
+
+        .equation-card:nth-of-type(2) .equation-head::before {
+            background: linear-gradient(135deg, #a855f7, var(--accent-2));
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+        }
+
+        .equation-head .eq-text {
+            margin-left: auto;
+            font-family: "Cambria Math", Georgia, "Times New Roman", serif;
+            font-size: 0.85rem;
+            font-style: italic;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--text-soft);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        .field label {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-soft);
+        }
+
+        .field label .lbl-var {
+            font-family: "Cambria Math", Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 1rem;
+            color: #bae6fd;
+        }
+
+        .field label .lbl-note {
+            font-weight: 500;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+        }
+
+        .form-control {
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(8, 18, 38, 0.6);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .form-control::placeholder {
+            color: rgba(148, 163, 184, 0.65);
+            font-weight: 400;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(8, 18, 38, 0.85);
+            border-color: rgba(125, 211, 252, 0.9);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.22);
+            color: var(--text-main);
+        }
+
+        /* Solution */
+        .solution-panel {
+            display: none;
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.08));
+            border: 1px solid rgba(103, 232, 249, 0.32);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .solution-panel:has(.xtag:not(:empty)),
+        .solution-panel:has(.ytag:not(:empty)) {
+            display: block;
+            animation: fadeUp 0.35s ease both;
+        }
+
+        .solution-title {
+            margin-bottom: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .xtag,
+        .ytag {
+            margin: 0;
+            padding: 4px 0;
+            text-align: center;
+            font-size: clamp(1.25rem, 3.6vw, 1.5rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #e0f2fe;
+            word-break: break-word;
+        }
+
+        .xtag:empty,
+        .ytag:empty {
+            display: none;
+        }
+
+        .xtag + .ytag:not(:empty) {
+            margin-top: 4px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148, 197, 255, 0.2);
+        }
+
+        /* Button */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 10px 22px -10px rgba(14, 165, 233, 0.9);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #fff;
+            filter: brightness(1.05);
+            box-shadow: 0 14px 26px -10px rgba(99, 102, 241, 0.9);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid #7dd3fc;
+            outline-offset: 2px;
+        }
+
+        .submit-wrap {
+            text-align: center;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 13px 20px;
+            font-size: 1rem;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .container-fluid {
+                padding: 26px 18px 24px;
+                border-radius: 20px;
+            }
+
+            .equation-card {
+                padding: 14px 12px 16px;
+            }
+
+            .input-row {
+                gap: 8px;
+            }
+
+            .form-control {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <form action="">
+        <div class="container-fluid">
+            <h1 class="app-title">Linear Equation Solver</h1>
+            <p class="app-subtitle">Solve a system of two linear equations in two variables</p>
+
+            <div class="equation-preview" aria-hidden="true">
+                <div class="equation-line">
+                    <span class="var a-var atag">a</span><span class="eq-var">x</span>
+                    <span class="op">+</span>
+                    <span class="var b-var btag">b</span><span class="eq-var">y</span>
+                    <span class="op">=</span>
+                    <span class="var c-var ctag">c</span>
+                </div>
+                <div class="equation-line">
+                    <span class="var d-var dtag">d</span><span class="eq-var">x</span>
+                    <span class="op">+</span>
+                    <span class="var e-var etag">e</span><span class="eq-var">y</span>
+                    <span class="op">=</span>
+                    <span class="var f-var ftag">f</span>
+                </div>
+            </div>
+
+            <div class="equation-card">
+                <div class="equation-head">
+                    <span>Equation 1</span>
+                    <span class="eq-text">a x + b y = c</span>
+                </div>
+                <div class="input-row">
+                    <div class="field">
+                        <label for="a"><span class="lbl-var">a</span><span class="lbl-note">x coefficient</span></label>
+                        <input type="text" id="a" class="form-control" placeholder="e.g. 2" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="b"><span class="lbl-var">b</span><span class="lbl-note">y coefficient</span></label>
+                        <input type="text" id="b" class="form-control" placeholder="e.g. 3" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="c"><span class="lbl-var">c</span><span class="lbl-note">constant</span></label>
+                        <input type="text" id="c" class="form-control" placeholder="e.g. 8" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="equation-card">
+                <div class="equation-head">
+                    <span>Equation 2</span>
+                    <span class="eq-text">d x + e y = f</span>
+                </div>
+                <div class="input-row">
+                    <div class="field">
+                        <label for="d"><span class="lbl-var">d</span><span class="lbl-note">x coefficient</span></label>
+                        <input type="text" id="d" class="form-control" placeholder="e.g. 4" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="e"><span class="lbl-var">e</span><span class="lbl-note">y coefficient</span></label>
+                        <input type="text" id="e" class="form-control" placeholder="e.g. 1" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="f"><span class="lbl-var">f</span><span class="lbl-note">constant</span></label>
+                        <input type="text" id="f" class="form-control" placeholder="e.g. 7" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-panel">
+                <div class="solution-title">Solution</div>
+                <h3 class="xtag"></h3>
+                <h3 class="ytag"></h3>
+            </div>
+
+            <div class="submit-wrap">
+                <button class="btn btn-primary submit-btn" type="submit">Solve</button>
+            </div>
+        </div>
+    </form>
+    <script src="script.js"></script>
+</body>
+
+</html>
