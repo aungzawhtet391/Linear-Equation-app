@@ -6,6 +6,7 @@ const inputEtag = document.querySelector("#e");
 const inputFtag = document.querySelector("#f");
 const xTag = document.querySelector(".xtag");
 const yTag = document.querySelector(".ytag");
+const solutionPanel = document.querySelector(".solution-panel");
 const formTag = document.querySelector("form");
 const inputFields = [inputAtag, inputBtag, inputCtag, inputDtag, inputEtag, inputFtag];
 
@@ -16,15 +17,10 @@ const formatNumber = (value) => {
     return String(Number(value.toPrecision(12)));
 };
 
-const clearInputs = () => {
-    inputFields.forEach((input) => {
-        input.value = "";
-    });
-};
-
 const clearSolution = () => {
     xTag.textContent = "";
     yTag.textContent = "";
+    solutionPanel.style.display = "";
 };
 
 const showError = (message) => {
@@ -50,8 +46,9 @@ formTag.addEventListener("submit", (event) => {
 
     const [a, b, c, d, e, f] = values;
     const determinant = a * e - b * d;
+    const scale = Math.max(Math.abs(a * e), Math.abs(b * d));
 
-    if (determinant === 0) {
+    if (Math.abs(determinant) <= 1e-12 * Math.max(scale, 1)) {
         showError("This system has no unique solution. The equations are parallel or the same line.");
         return;
     }
@@ -61,5 +58,5 @@ formTag.addEventListener("submit", (event) => {
 
     xTag.textContent = `x is ${formatNumber(x)}`;
     yTag.textContent = `y is ${formatNumber(y)}`;
-    clearInputs();
+    solutionPanel.style.display = "block";
 });
